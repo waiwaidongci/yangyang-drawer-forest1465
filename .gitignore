@@ -32,3 +32,9 @@ target/
 *.o
 *.obj
 .DS_Store
+
+# SQLite local databases and sidecars
+*.db
+*.db-wal
+*.db-shm
+local.db

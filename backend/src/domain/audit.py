@@ -19,6 +19,54 @@ def table(key, title, labels, rows):
     return {"key": key, "title": title, "columns": list(labels), "labels": labels, "rows": rows}
 
 
+def grouping_basis_table(partition):
+    """逐组写清改号链依据、整组归属与排除原因。"""
+    rows = [
+        {
+            "group_id": item["group_id"],
+            "stage": item["stage"],
+            "batch_ids": "、".join(item["batch_ids"]),
+            "batch_count": item["batch_count"],
+            "row_count": item["row_count"],
+            "first_measurement": item["first_measurement"],
+            "last_confirmation": item["last_confirmation"],
+            "chain_links": "；".join(item["chain_links"]) or "（无跨批改号边）",
+            "basis": item["basis"],
+            "exclusion_reason": item["exclusion_reason"],
+        }
+        for item in partition.basis
+    ]
+    return table("grouping_basis", "改号链分组依据与排除说明", {
+        "group_id": "整组编号", "stage": "样本归属", "batch_ids": "组内装配批",
+        "batch_count": "批次数", "row_count": "测读数",
+        "first_measurement": "组内最早测读", "last_confirmation": "组内最晚末检",
+        "chain_links": "改号链连接", "basis": "分组依据", "exclusion_reason": "排除原因",
+    }, rows)
+
+
+def excluded_groups_table(partition):
+    if not partition.exclusion_reasons:
+        return None
+    rows = [
+        {
+            "group_id": item["group_id"],
+            "batch_ids": "、".join(item["batch_ids"]),
+            "row_count": item["row_count"],
+            "first_measurement": item["first_measurement"],
+            "last_confirmation": item["last_confirmation"],
+            "boundary": item["boundary"],
+            "boundary_time": item["boundary_time"],
+            "reason": item["reason"],
+        }
+        for item in partition.exclusion_reasons
+    ]
+    return table("excluded_groups", "整组排除清单与原因", {
+        "group_id": "被排除整组", "batch_ids": "组内装配批", "row_count": "排除测读数",
+        "first_measurement": "最早测读", "last_confirmation": "最晚末检",
+        "boundary": "冲突边界", "boundary_time": "边界另一侧起始时间", "reason": "排除原因",
+    }, rows)
+
+
 def split_table(partition):
     rows = [
         {

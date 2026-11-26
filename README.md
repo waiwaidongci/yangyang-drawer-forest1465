@@ -24,6 +24,7 @@ API 默认监听 `127.0.0.1:19343`。接口文档在 `/api/docs`，机器可读�
 2. `GET /api/spec` 查看 CSV 列、参数和结果口径。`GET /api/datasets` 查找演示台账，或用 `POST /api/datasets` 提交带 `name`、`csv` 的 JSON。
 3. `POST /api/runs` 提交 `dataset_id`、`label` 和可选的 `settings`。响应包含运行 ID 及最终状态。`GET /api/runs/{id}` 返回业务指标、表格或失败原因。
 4. 负责人调用 `POST /api/runs/{id}/review`，提交 `decision`（`approved` 或 `rejected`）和 `note`。批准后可通过 `GET /api/runs/{id}/export/{table_key}` 下载业务表。表名和字段从运行结果取得。
+5. 返工改号与晚到补录见 BUSINESS.md「返工改号链分组与晚到补录」：`POST /api/datasets/{id}/renumbers` 补录改号记录（兼容 `records`/`renumbers`/`links` 等负载与 `Idempotency-Key`），分组有变的未复核运行会自动重算；`GET /api/datasets/{id}/effective-run` 取当前生效的已批旧版，`POST /api/runs/{id}/recompute` 手动重算。分组依据与整组排除原因写在运行结果的 `grouping_basis`、`excluded_groups` 表及 `result.grouping` 中。
 
 ## 代码与配置
 
